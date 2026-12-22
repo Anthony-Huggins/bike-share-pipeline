@@ -4,7 +4,7 @@ Bike-share pipeline, Project 2, brief 05. Anthony's draft, 2026-12-22, to compar
 
 It follows the parts that [design_package.md](../../design_package.md) asks for. Companion files:
 
-- [silver_erd.png](silver_erd.png) and [gold_erd.png](gold_erd.png), with their `.mmd` sources
+- [architecture.png](architecture.png), [silver_erd.png](silver_erd.png) and [gold_erd.png](gold_erd.png), each drawn from the `.mmd` file of the same name
 - [data_dictionary.md](data_dictionary.md): every column, its meaning, and the source-to-target mapping
 - [data_findings.md](../../../exploration/data_findings.md): the evidence behind the cleaning rules
 
@@ -124,35 +124,7 @@ We read the start of all 258 trip files since 2018 (about 3.4 million rides), an
 
 # 6. Architecture
 
-```mermaid
-flowchart LR
-    subgraph S[Sources]
-        A[Citi Bike trip archives]
-        B[Station list and live status feed]
-        C[(Client database, schema src)]
-    end
-    subgraph L[Landing zone]
-        L1[trips]
-        L2[station_list and station_status]
-    end
-    subgraph D[Delta tables]
-        BR[Bronze: as it arrived]
-        SI[Silver: clean, one copy, history]
-        GO[Gold: facts and dimensions]
-        V[Lookup tables and views]
-    end
-    Q[Quarantine]
-    A -->|01_ingest| L1
-    B -->|collector_station_feed| L2
-    L1 -->|02_bronze| BR
-    L2 -->|02_bronze, Structured Streaming| BR
-    C -->|02_bronze| BR
-    BR -->|03_silver| SI
-    BR -->|03_silver, rejected rows| Q
-    SI -->|04_gold| GO
-    GO -->|05_views| V
-    V -->|06_analysis| R[Client's answers]
-```
+![Architecture diagram](architecture.png)
 
 `00_run_pipeline` starts 01 to 05 in order. Every step writes to `run_log` and moves its mark in `load_control` only after it succeeds.
 

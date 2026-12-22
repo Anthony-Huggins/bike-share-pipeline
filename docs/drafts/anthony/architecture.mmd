@@ -1,0 +1,27 @@
+flowchart LR
+    subgraph S[Sources]
+        A[Citi Bike trip archives]
+        B[Station list and live status feed]
+        C[(Client database, schema src)]
+    end
+    subgraph L[Landing zone]
+        L1[trips]
+        L2[station_list and station_status]
+    end
+    subgraph D[Delta tables]
+        BR[Bronze: as it arrived]
+        SI[Silver: clean, one copy, history]
+        GO[Gold: facts and dimensions]
+        V[Lookup tables and views]
+    end
+    Q[Quarantine]
+    A -->|01_ingest| L1
+    B -->|collector_station_feed| L2
+    L1 -->|02_bronze| BR
+    L2 -->|02_bronze, Structured Streaming| BR
+    C -->|02_bronze| BR
+    BR -->|03_silver| SI
+    BR -->|03_silver, rejected rows| Q
+    SI -->|04_gold| GO
+    GO -->|05_views| V
+    V -->|06_analysis| R[Client's answers]
