@@ -25,6 +25,7 @@ bike-share-pipeline/
 │   ├── project_outline.md         course requirements (do not edit)
 │   ├── project_brief.md           client brief (do not edit)
 │   ├── design_package.md          graded deliverable 1
+│   ├── drafts/                    planning drafts, one folder per person
 │   └── diagrams/                  architecture diagram, Silver and Gold ERDs
 ├── notebooks/                     the pipeline, numbered in run order
 │   ├── 00_run_pipeline.ipynb      runs 01 to 05, stops at the first failure
