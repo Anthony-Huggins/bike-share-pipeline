@@ -1,44 +1,45 @@
 erDiagram
     %% Silver layer, draft
+    %% Column notes: "created" = we make it, no source column holds it. "cleaned" = from the source, but changed substantially.
     citibike_ride {
-        string ride_id PK
-        string source_schema
-        string rider_type
-        string bike_type
+        string ride_id PK "created"
+        string source_schema "created"
+        string rider_type "cleaned"
+        string bike_type "cleaned"
         timestamp_ntz started_at
         timestamp_ntz ended_at
-        int duration_seconds
-        string start_station_key FK
-        string end_station_key FK
+        int duration_seconds "created"
+        string start_station_key FK "created"
+        string end_station_key FK "created"
         double start_lat
         double start_lng
         double end_lat
         double end_lng
-        date ride_month
-        string source_file
+        date ride_month "created"
+        string source_file "created"
     }
     citibike_station {
-        string station_key PK
-        string short_name
+        string station_key PK "created"
+        string short_name "cleaned"
         string gbfs_station_id
-        string station_name
-        double latitude
-        double longitude
+        string station_name "cleaned"
+        double latitude "cleaned"
+        double longitude "cleaned"
         int capacity
         string region_id FK
-        boolean is_in_live_list
+        boolean is_in_live_list "created"
     }
     citibike_station_xref {
-        string id_system PK
-        string source_station_id PK
-        string station_key FK
-        string match_method
-        double match_distance_m
+        string id_system PK "created"
+        string source_station_id PK "cleaned"
+        string station_key FK "created"
+        string match_method "created"
+        double match_distance_m "created"
     }
     citibike_station_daily {
-        date snapshot_date PK
+        date snapshot_date PK "created"
         string gbfs_station_id PK
-        string station_key FK
+        string station_key FK "created"
         string station_name
         double latitude
         double longitude
@@ -49,7 +50,7 @@ erDiagram
     citibike_station_status {
         string gbfs_station_id PK
         timestamp feed_updated_at PK
-        string station_key FK
+        string station_key FK "created"
         int bikes_available
         int ebikes_available
         int bikes_disabled
@@ -58,9 +59,9 @@ erDiagram
         boolean is_installed
         boolean is_renting
         boolean is_returning
-        timestamp last_reported_at
-        date status_date
-        string source_file
+        timestamp last_reported_at "cleaned"
+        date status_date "created"
+        string source_file "created"
     }
     citibike_region {
         string region_id PK
@@ -78,20 +79,20 @@ erDiagram
         string status
     }
     client_bike_history {
-        string bike_version_key PK
+        string bike_version_key PK "created"
         string bike_id
         string frame_number
         string bike_type
         date purchase_date
         decimal purchase_cost
         string status
-        timestamp valid_from
-        timestamp valid_to
-        boolean is_current
-        boolean is_deleted
+        timestamp valid_from "created"
+        timestamp valid_to "created"
+        boolean is_current "created"
+        boolean is_deleted "created"
     }
     client_price_plan_history {
-        string plan_version_key PK
+        string plan_version_key PK "created"
         string plan_id
         string plan_name
         string rider_type
@@ -101,9 +102,9 @@ erDiagram
         decimal per_minute_fee
         decimal ebike_per_minute_fee
         string status
-        date valid_from
-        date valid_to
-        boolean is_current
+        date valid_from "created"
+        date valid_to "created"
+        boolean is_current "created"
     }
     client_member {
         string member_id PK
@@ -128,16 +129,16 @@ erDiagram
         string end_station_id FK
         timestamp_ntz started_at
         timestamp_ntz ended_at
-        int duration_seconds
+        int duration_seconds "created"
         decimal amount_charged
         string payment_status
-        date ride_month
+        date ride_month "created"
         timestamp_ntz updated_at
     }
     client_work_order {
         string work_order_id PK
         string bike_id FK
-        string station_id FK
+        string station_id FK "created"
         timestamp_ntz opened_at
         timestamp_ntz closed_at
         string problem_code
