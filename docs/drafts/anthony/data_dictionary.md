@@ -239,7 +239,7 @@ Client column types are our best guess until the database arrives.
 
 ## `citibike_station`
 
-**One row per:** One Citi Bike station, past or present. The conformed station. Built by the complex rule in the design document.
+**One row per:** One Citi Bike station, past or present. The conformed station. Built by the complex rule in the Design Package.
 
 | Column | Type | Key | Meaning | Rule type | Source and rule |
 |---|---|---|---|---|---|

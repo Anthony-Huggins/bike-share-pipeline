@@ -1,8 +1,8 @@
-# Solution Design Document (draft)
+# Design Package (draft)
 
 Bike-share pipeline, Project 2, brief 05. Anthony's draft, 2026-12-22, to compare with James's.
 
-It follows the parts that [design_package.md](../../design_package.md) asks for. Companion files:
+It follows the parts listed in the blank [team template](../../design_package.md). Companion files:
 
 - [architecture.png](architecture.png), [silver_erd.png](silver_erd.png) and [gold_erd.png](gold_erd.png), each drawn from the `.mmd` file of the same name
 - [data_dictionary.md](data_dictionary.md): every column, its meaning, and the source-to-target mapping
