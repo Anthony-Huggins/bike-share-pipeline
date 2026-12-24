@@ -1,6 +1,6 @@
 # Design Package (draft)
 
-Bike-share pipeline, Project 2, brief 05. Anthony's draft, 2026-12-22, to compare with James's.
+Bike-share pipeline, Project 2, brief 05. Anthony's draft, started 2026-12-22. Updated 2026-12-24 with the decisions Anthony and James agreed on.
 
 It follows the parts listed in the blank [team template](../../design_package.md). Companion files:
 
@@ -11,7 +11,7 @@ It follows the parts listed in the blank [team template](../../design_package.md
 ## Contents
 
 1. [Summary](#1-summary)
-2. [Decisions to make together](#2-decisions-to-make-together)
+2. [Decisions](#2-decisions)
 3. [Sources](#3-sources)
 4. [Scope and development sample](#4-scope-and-development-sample)
 5. [What the samples showed](#5-what-the-samples-showed)
@@ -37,28 +37,19 @@ The pipeline runs once a month on Azure Databricks. It combines three kinds of d
 
 Bronze keeps the data as it arrived. Silver turns two trip layouts into one clean ride table and keeps history for bikes and prices. Gold holds small tables shaped around the client's 10 questions.
 
-# 2. Decisions to make together
+# 2. Decisions
 
-Each has a recommendation, and the rest of this draft assumes it.
+These are still open: we want clarification from the PM first. Until then, the rest of this document assumes the proposal. Every other decision is agreed and written into the section it affects.
 
-| # | Decision | Recommendation | Why |
+| # | Decision | Our proposal | Why |
 |---|---|---|---|
-| 1 | How to give legacy rides an ID | Hash `bikeid` + `starttime` | It gives the same ID on every run. A random or running number would change, and re-runs would create duplicates |
-| 2 | Whether to drop `bikeid` | Use it for the ID, then leave it out of Silver | No question needs it, but it is what makes a legacy ride unique |
+| 2 | Whether to drop `bikeid` | Use it to make the legacy ride ID, then leave it out of Silver | No question needs it, but it is what makes a legacy ride unique |
 | 3 | Bike type for 2018 and 2019 | `unknown`, shown as "Not recorded" | The legacy files do not say. Calling them all classic would be a guess |
-| 4 | Birth year and gender | Leave in Bronze only | No question uses them, and the current layout dropped them |
-| 5 | The extra copies of 2018 | Load every file, remove copies in Silver | Nothing is hidden, and it proves reliability case 2 on real data. It costs about 3.4 GB of extra Bronze |
-| 6 | Which month a ride belongs to | The month it started | The files themselves are not consistent |
-| 7 | How far to go matching legacy stations | Simple match, lowest priority | No question compares stations before 2020. We could skip it if time is short |
-| 8 | History tables | Bikes and price plans | Questions 9 and 10 each need one |
-| 9 | Which questions to answer | 1, 3, 4, 7, 8, 9 and 10 first; then 2, 5 and 6 | Covers the event feed and history rules, with two to spare |
 | 10 | How the stream runs | Once per scheduled run, then stop | The client looks at results monthly, so an always-on cluster is wasted money |
 
 **To ask the instructor:**
 
-1. A member who asks to be forgotten must be deleted, but Bronze "only grows". May we erase that person's details from Bronze? We recommend yes.
-2. How are part minutes charged, and does the e-bike fee replace the ordinary per-minute fee or add to it? We can also test this against `amount_charged` when the database arrives.
-3. Do we have the scope right? The latest archive is November 2026, so our full load should end with November 2025.
+- Do we have the scope right? The latest archive is November 2026, so our full load should end with November 2025.
 
 # 3. Sources
 
@@ -150,6 +141,8 @@ landing/
 
 The two trip layouts get separate Bronze tables because Bronze may not rename columns. The file's header decides which table it goes to. A header that matches neither stops the run and names the unexpected columns.
 
+**The extra copies of 2018 are loaded too.** Bronze takes every file, and Silver removes the copies. Nothing is hidden, and it proves reliability case 2 on real data. It costs about 3.4 GB of extra Bronze.
+
 # 8. Silver
 
 ![Silver ERD](silver_erd.png)
@@ -168,13 +161,19 @@ The two trip layouts get separate Bronze tables because Bronze may not rename co
 | `start_lat` and the rest | `start station latitude` and the rest | `start_lat` and the rest |
 | `member_casual` | `usertype` | `rider_type` |
 
-`bikeid` and `starttime` together were unique in both full legacy months we checked (January 2018 and December 2019).
+**Legacy ride IDs are a hash of `bikeid` and `starttime`.** The same ride gets the same ID on every run. A random or running number would change each time, and re-runs would create duplicates. The two columns together were unique in both full legacy months we checked (January 2018 and December 2019).
+
+**Birth year and gender stay in Bronze.** No question uses them, and the current layout dropped them.
+
+**Still open (section 2):** whether `bikeid` itself is kept in Silver, and what `bike_type` holds for 2018 and 2019.
 
 ### What goes to quarantine
 
 Only rows that cannot be true or cannot be used: a time that will not parse, no ride ID, an end before the start after the clock fix, an unknown rider or bike type. Unusual values, such as a 295-day ride, are kept as reported.
 
 ### Partitioning
+
+A ride belongs to **the month it started**, whichever file it came in, because the files are not consistent: most are grouped by end month, some by start month.
 
 | Table | Partition | Why |
 |---|---|---|
@@ -183,6 +182,8 @@ Only rows that cannot be true or cannot be used: a time that will not parse, no 
 | `citibike_station_status` | `status_date` | One day at one reading a minute is about 3.6 million rows |
 
 ### History
+
+We keep history (Type 2) for bikes and price plans, because questions 9 and 10 each need one. The client's other tables keep only the latest version.
 
 | Table | Key | Tracked columns | A version starts |
 |---|---|---|---|
@@ -218,6 +219,8 @@ A deleted member is removed from Silver. Their rides stay, with an ID that no lo
 | 8 | Stretches over 30 minutes empty or full | `fact_station_outage`, `fact_citibike_station_hour` | **Event feed** |
 | 9 | Fleet state at each month end | `fact_bike_month_end` | **History** |
 | 10 | What rides should have cost | `fact_client_ride`, `dim_price_plan` | **History** |
+
+**Build order:** questions 1, 3, 4, 7, 8, 9 and 10 first, then 2, 5 and 6. The first group covers the event feed and history rules, with two more than the five we must answer.
 
 **First views:** `v_citibike_monthly`, `v_revenue_at_client_prices`, `v_station_outages`, `v_fleet_month_end`, `v_client_ride_pricing`.
 
@@ -255,6 +258,8 @@ Steps 2 and 5 are assumptions. Test them on real `amount_charged` values before 
 4. If none, match on the exact name.
 5. If none, keep it as its own retired station.
 
+**Steps 3 and 4 are the lowest priority.** No question compares stations before 2020, so we keep the match simple and can skip it if time is short. Legacy stations would then all follow step 5.
+
 In our sample, steps 3 and 4 matched about 97% of legacy rides. Names alone matched 92%, because of changes such as "Avenue C" to "Ave C".
 
 # 11. What one scheduled run does
@@ -281,6 +286,8 @@ A December archive also holds a few rides that started in November or earlier. T
 | Collector | `poll_seconds` | Time between calls | `60` |
 
 # 12. Streaming load
+
+**Proposed, waiting on the PM (decision 10 in section 2).**
 
 The collector's files reach Bronze through a Structured Streaming query using Auto Loader. It starts with each scheduled run, loads whatever has landed, and stops (`availableNow`). The checkpoint, one per environment, remembers which files are done.
 
