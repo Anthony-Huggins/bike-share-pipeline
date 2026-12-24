@@ -43,7 +43,6 @@ These are still open: we want clarification from the PM first. Until then, the r
 
 | # | Decision | Our proposal | Why |
 |---|---|---|---|
-| 2 | Whether to drop `bikeid` | Use it to make the legacy ride ID, then leave it out of Silver | No question needs it, but it is what makes a legacy ride unique |
 | 3 | Bike type for 2018 and 2019 | `unknown`, shown as "Not recorded" | The legacy files do not say. Calling them all classic would be a guess |
 | 10 | How the stream runs | Once per scheduled run, then stop | The client looks at results monthly, so an always-on cluster is wasted money |
 
@@ -163,9 +162,11 @@ The two trip layouts get separate Bronze tables because Bronze may not rename co
 
 **Legacy ride IDs are a hash of `bikeid` and `starttime`.** The same ride gets the same ID on every run. A random or running number would change each time, and re-runs would create duplicates. The two columns together were unique in both full legacy months we checked (January 2018 and December 2019).
 
+**`bikeid` is not kept in Silver.** It is used to make the ride ID, then left in Bronze. No question needs it, and the current layout does not have it.
+
 **Birth year and gender stay in Bronze.** No question uses them, and the current layout dropped them.
 
-**Still open (section 2):** whether `bikeid` itself is kept in Silver, and what `bike_type` holds for 2018 and 2019.
+**Still open (decision 3 in section 2):** what `bike_type` holds for 2018 and 2019.
 
 ### What goes to quarantine
 
