@@ -11,6 +11,7 @@ Project 2 of the EY Data Engineering course, built by a team of two. A monthly B
 | `docs/project_outline.md` | The course's full requirements, the same for every team | Rules, phases, deliverables, reliability cases. **If it disagrees with the brief, it wins.** |
 | `docs/project_brief.md` | Our client brief (05, Bike-Share Fleet) | Sources, URLs, client tables, load scope, the 10 business questions |
 | `docs/design_package.md` | Our plan, and by the end the record of what we built | Our decisions. Update it whenever one changes |
+| `docs/data_dictionary.md` | Every source field, every Silver and Gold column, and the source-to-target mappings | Column names, types and rules |
 | `exploration/data_findings.md` | What we found in the real data | Cleaning rules, before writing Silver |
 
 The outline and brief are copies of course material: do not edit them.
@@ -25,7 +26,8 @@ bike-share-pipeline/
 │   ├── project_outline.md         course requirements (do not edit)
 │   ├── project_brief.md           client brief (do not edit)
 │   ├── design_package.md          graded deliverable 1
-│   └── diagrams/                  architecture diagram, Silver and Gold ERDs
+│   ├── data_dictionary.md         every source field and every table we build, with the mappings
+│   └── diagrams/                  architecture diagram, Silver and Gold ERDs (`.mmd` source and `.png`)
 ├── notebooks/                     the pipeline, numbered in run order
 │   ├── 00_run_pipeline.ipynb      runs 01 to 05, stops at the first failure
 │   ├── 01_ingest.ipynb            Citi Bike archives → landing zone

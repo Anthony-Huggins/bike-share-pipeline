@@ -1,0 +1,164 @@
+erDiagram
+    %% Silver layer
+    %% Column notes: "created" = we make it, no source column holds it. "cleaned" = from the source, but changed substantially.
+    citibike_ride {
+        string ride_id PK "created"
+        string source_schema "created"
+        string rider_type "cleaned"
+        string bike_type "cleaned"
+        timestamp_ntz started_at
+        timestamp_ntz ended_at
+        int duration_seconds "created"
+        string start_station_key FK "created"
+        string end_station_key FK "created"
+        double start_lat
+        double start_lng
+        double end_lat
+        double end_lng
+        date ride_month "created"
+        string source_file "created"
+    }
+    citibike_station {
+        string station_key PK "created"
+        string short_name "cleaned"
+        string gbfs_station_id
+        string station_name "cleaned"
+        double latitude "cleaned"
+        double longitude "cleaned"
+        int capacity
+        string region_id FK
+        boolean is_in_live_list "created"
+    }
+    citibike_station_xref {
+        string id_system PK "created"
+        string source_station_id PK "cleaned"
+        string station_key FK "created"
+        string match_method "created"
+        double match_distance_m "created"
+    }
+    citibike_station_daily {
+        date snapshot_date PK "created"
+        string gbfs_station_id PK
+        string station_key FK "created"
+        string station_name
+        double latitude
+        double longitude
+        int capacity
+        string region_id FK
+        boolean is_charging
+    }
+    citibike_station_status {
+        string gbfs_station_id PK
+        timestamp feed_updated_at PK
+        string station_key FK "created"
+        int bikes_available
+        int ebikes_available
+        int bikes_disabled
+        int docks_available
+        int docks_disabled
+        boolean is_installed
+        boolean is_renting
+        boolean is_returning
+        timestamp last_reported_at "cleaned"
+        date status_date "created"
+        string source_file "created"
+    }
+    citibike_region {
+        string region_id PK
+        string region_name
+    }
+    client_station {
+        string station_id PK
+        string station_code
+        string station_name
+        string district
+        double latitude
+        double longitude
+        int dock_count
+        date installed_date
+        string status
+    }
+    client_bike_history {
+        string bike_version_key PK "created"
+        string bike_id
+        string frame_number
+        string bike_type
+        date purchase_date
+        decimal purchase_cost
+        string status
+        timestamp valid_from "created"
+        timestamp valid_to "created"
+        boolean is_current "created"
+        boolean is_deleted "created"
+    }
+    client_price_plan_history {
+        string plan_version_key PK "created"
+        string plan_id
+        string plan_name
+        string rider_type
+        decimal period_fee
+        decimal unlock_fee
+        int included_minutes
+        decimal per_minute_fee
+        decimal ebike_per_minute_fee
+        string status
+        date valid_from "created"
+        date valid_to "created"
+        boolean is_current "created"
+    }
+    client_member {
+        string member_id PK
+        string first_name
+        string last_name
+        date date_of_birth
+        string email
+        string phone
+        string zip_code
+        string plan_id FK
+        date joined_date
+        date renewal_date
+        string status
+        timestamp_ntz updated_at
+    }
+    client_ride {
+        string ride_id PK
+        string member_id FK
+        string plan_id FK
+        string bike_id FK
+        string start_station_id FK
+        string end_station_id FK
+        timestamp_ntz started_at
+        timestamp_ntz ended_at
+        int duration_seconds "created"
+        decimal amount_charged
+        string payment_status
+        date ride_month "created"
+        timestamp_ntz updated_at
+    }
+    client_work_order {
+        string work_order_id PK
+        string bike_id FK
+        string station_id FK "created"
+        timestamp_ntz opened_at
+        timestamp_ntz closed_at
+        string problem_code
+        int labor_minutes
+        decimal parts_cost
+        string status
+        timestamp_ntz updated_at
+    }
+    citibike_station |o--o{ citibike_ride : "start_station_key"
+    citibike_station |o--o{ citibike_ride : "end_station_key"
+    citibike_station ||--|{ citibike_station_xref : "station_key"
+    citibike_station ||--o{ citibike_station_daily : "station_key"
+    citibike_station ||--o{ citibike_station_status : "station_key"
+    citibike_region |o--o{ citibike_station : "region_id"
+    citibike_region |o--o{ citibike_station_daily : "region_id"
+    client_price_plan_history ||--o{ client_member : "plan_id (current version)"
+    client_price_plan_history ||--o{ client_ride : "plan_id (version on start date)"
+    client_member |o--o{ client_ride : "member_id"
+    client_bike_history ||--o{ client_ride : "bike_id (version at start)"
+    client_station ||--o{ client_ride : "start_station_id"
+    client_station |o--o{ client_ride : "end_station_id"
+    client_bike_history ||--o{ client_work_order : "bike_id (version when opened)"
+    client_station |o--o{ client_work_order : "station_id (from station_code)"

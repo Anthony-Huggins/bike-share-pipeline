@@ -1,0 +1,160 @@
+erDiagram
+    %% Gold layer
+    dim_date {
+        date date_key PK
+        int year
+        int month
+        date month_start
+        string month_name
+        boolean is_month_end
+        string day_type
+    }
+    dim_rider_type {
+        string rider_type PK
+        string rider_type_name
+    }
+    dim_bike_type {
+        string bike_type PK
+        string bike_type_name
+    }
+    dim_station {
+        string station_dim_key PK
+        string system
+        string station_name
+        string area
+        double latitude
+        double longitude
+        int dock_count
+        boolean is_active
+    }
+    dim_price_plan {
+        string plan_version_key PK
+        string plan_id
+        string plan_name
+        string rider_type FK
+        decimal unlock_fee
+        int included_minutes
+        decimal per_minute_fee
+        decimal ebike_per_minute_fee
+        date valid_from
+        date valid_to
+        boolean is_current
+    }
+    dim_bike {
+        string bike_id PK
+        string frame_number
+        string bike_type FK
+        date purchase_date
+        decimal purchase_cost
+        string current_status
+    }
+    fact_citibike_ride_length {
+        date month_start PK, FK
+        string rider_type PK, FK
+        string bike_type PK, FK
+        string length_group PK
+        int ride_minutes PK
+        bigint ride_count
+    }
+    fact_citibike_month {
+        date month_start PK, FK
+        string rider_type PK, FK
+        string bike_type PK, FK
+        bigint ride_count
+        int median_duration_seconds
+        int active_stations
+    }
+    fact_citibike_station_hour {
+        date month_start PK, FK
+        string station_dim_key PK, FK
+        int hour_of_day PK
+        string day_type PK
+        bigint departures
+        bigint arrivals
+    }
+    fact_station_status_hour {
+        timestamp hour_start_utc PK
+        string station_dim_key PK, FK
+        date local_date FK
+        int local_hour
+        int readings
+        int active_readings
+        double avg_bikes_available
+        double avg_ebikes_available
+        int empty_readings
+        int full_readings
+    }
+    fact_station_outage {
+        string outage_id PK
+        string station_dim_key FK
+        string outage_type
+        timestamp started_at_utc
+        timestamp ended_at_utc
+        date local_date FK
+        int local_hour
+        double duration_minutes
+        boolean cut_by_gap
+    }
+    fact_client_ride {
+        string ride_id PK
+        date start_date FK
+        int start_hour
+        string rider_type FK
+        string bike_type FK
+        string bike_id FK
+        string start_station_dim_key FK
+        string end_station_dim_key FK
+        string plan_version_key FK
+        int duration_seconds
+        decimal amount_charged
+        decimal amount_expected
+        decimal amount_at_previous_price
+        string payment_status
+    }
+    fact_work_order {
+        string work_order_id PK
+        date opened_date FK
+        string bike_id FK
+        string station_dim_key FK
+        string problem_code
+        int bike_age_years
+        int labor_minutes
+        decimal labor_cost
+        decimal parts_cost
+        string status
+    }
+    fact_bike_month_end {
+        date month_end PK, FK
+        string bike_id PK, FK
+        string status
+        string fleet_state
+        string previous_fleet_state
+        int bike_age_years
+        int ride_count
+    }
+    dim_date ||--o{ fact_citibike_ride_length : "month_start"
+    dim_rider_type ||--o{ fact_citibike_ride_length : "rider_type"
+    dim_bike_type ||--o{ fact_citibike_ride_length : "bike_type"
+    dim_date ||--o{ fact_citibike_month : "month_start"
+    dim_rider_type |o--o{ fact_citibike_month : "rider_type"
+    dim_bike_type |o--o{ fact_citibike_month : "bike_type"
+    dim_date ||--o{ fact_citibike_station_hour : "month_start"
+    dim_station ||--o{ fact_citibike_station_hour : "station_dim_key"
+    dim_date ||--o{ fact_station_status_hour : "local_date"
+    dim_station ||--o{ fact_station_status_hour : "station_dim_key"
+    dim_date ||--o{ fact_station_outage : "local_date"
+    dim_station ||--o{ fact_station_outage : "station_dim_key"
+    dim_date ||--o{ fact_client_ride : "start_date"
+    dim_rider_type ||--o{ fact_client_ride : "rider_type"
+    dim_bike_type ||--o{ fact_client_ride : "bike_type"
+    dim_bike ||--o{ fact_client_ride : "bike_id"
+    dim_station ||--o{ fact_client_ride : "start_station_dim_key"
+    dim_station |o--o{ fact_client_ride : "end_station_dim_key"
+    dim_price_plan ||--o{ fact_client_ride : "plan_version_key"
+    dim_date ||--o{ fact_work_order : "opened_date"
+    dim_bike ||--o{ fact_work_order : "bike_id"
+    dim_station |o--o{ fact_work_order : "station_dim_key"
+    dim_date ||--o{ fact_bike_month_end : "month_end"
+    dim_bike ||--o{ fact_bike_month_end : "bike_id"
+    dim_rider_type ||--o{ dim_price_plan : "rider_type"
+    dim_bike_type ||--o{ dim_bike : "bike_type"
