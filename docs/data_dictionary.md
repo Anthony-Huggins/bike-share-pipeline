@@ -1,6 +1,6 @@
-# Data dictionary (draft)
+# Data dictionary
 
-Anthony's draft, 2026-12-22. One dictionary for every source field and every table we build. No source came with a full dictionary, so each source field says where its definition is from.
+One dictionary for every source field and every table we build. No source came with a full dictionary, so each source field says where its definition is from.
 
 | Label | Meaning | Fields |
 |---|---|---|
@@ -12,7 +12,7 @@ Where definitions come from:
 
 - **Trip files:** the [Citi Bike system data page](https://citibikenyc.com/system-data). It lists the fields but defines only a few.
 - **Station list and live feed:** the [GBFS 2.3 documentation](https://github.com/MobilityData/gbfs/blob/v2.3/gbfs.md). It is thorough, but Citi Bike adds fields that it does not cover.
-- **Client database:** the [project brief](../../project_brief.md) lists every column and explains some. The types and code values are not known until the setup script arrives, so check every "to confirm".
+- **Client database:** the [project brief](project_brief.md) lists every column and explains some. The types and code values are not known until the setup script arrives, so check every "to confirm".
 
 ## Contents
 

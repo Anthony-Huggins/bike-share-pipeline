@@ -9,6 +9,7 @@ A monthly medallion pipeline (Bronze → Silver → Gold) on Azure Databricks. I
 - [docs/project_brief.md](docs/project_brief.md): the client, the data and the questions
 - [docs/project_outline.md](docs/project_outline.md): the course requirements
 - [docs/design_package.md](docs/design_package.md): our design
+- [docs/data_dictionary.md](docs/data_dictionary.md): every field and table, with the mappings
 - [exploration/data_findings.md](exploration/data_findings.md): what we found in the data
 - [notebooks/](notebooks): the pipeline, numbered in run order
 - [CLAUDE.md](CLAUDE.md): full file layout, pipeline rules and Azure names
